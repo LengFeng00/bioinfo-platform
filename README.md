@@ -1,16 +1,84 @@
-# React + Vite
+# 生物信息学代码分享平台
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+专注于生物信息学数据分析流程和前沿文献解读的分享社区
 
-Currently, two official plugins are available:
+## 🌟 功能特性
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 📊 **分析流程分享** - 完整的生物信息学数据分析 Pipeline
+- 📚 **文献解读** - 前沿研究成果和技术进展解读
+- 🔍 **智能搜索** - 支持标题、描述、标签全文搜索
+- 🏷️ **分类筛选** - 转录组学、基因组学、单细胞等多维度分类
+- ✨ **实时发布** - 在线发布和管理分析流程与文献解读
 
-## React Compiler
+## 🚀 在线访问
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+[https://LengFeng00.github.io/bioinfo-platform](https://LengFeng00.github.io/bioinfo-platform)
 
-## Expanding the ESLint configuration
+## 💻 本地运行
+```bash
+# 克隆仓库
+git clone https://github.com/LengFeng00/bioinfo-platform.git
+cd bioinfo-platform
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+# 安装依赖
+npm install
+
+# 启动开发服务器
+npm run dev
+```
+
+访问 http://localhost:5173
+
+## 📦 技术栈
+
+- **React 18** - 前端框架
+- **Vite** - 构建工具
+- **Tailwind CSS** - 样式框架
+- **Lucide React** - 图标库
+
+## 📝 部署
+```bash
+# 构建并部署到 GitHub Pages
+npm run deploy
+```
+
+## 📄 License
+
+MIT License
+
+## 👨‍💻 作者
+
+LengFeng00
+```
+
+### 5. **.gitignore**
+```
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment files
+.env
+.env.local
+.env.*.local
