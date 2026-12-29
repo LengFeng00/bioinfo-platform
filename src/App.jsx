@@ -1,12 +1,19 @@
 import React, { useState } from 'react';
-import { FileCode, BookOpen, Search, Plus, Github, Mail, User, Calendar, Tag, Eye, Heart, MessageSquare, Filter } from 'lucide-react';
+import { FileCode, BookOpen, Search, Plus, Github, User, Calendar, Tag, Eye, Heart, MessageSquare, Filter } from 'lucide-react';
 
 const BioinfoSharePlatform = () => {
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [showPublishModal, setShowPublishModal] = useState(false);
-  const [postsList, setPostsList] = useState([]);
+  const [postsList, setPostsList] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('bioinfo-posts'));
+      return Array.isArray(saved) ? saved : null;
+    } catch {
+      return null;
+    }
+  });
   const [newPost, setNewPost] = useState({
     type: 'workflow',
     title: '',
@@ -180,14 +187,18 @@ AlphaFold3相比前代的主要改进...
     }
   ];
 
-  // 初始化文章列表
-  React.useEffect(() => {
-    if (postsList.length === 0) {
-      setPostsList(initialPosts);
-    }
-  }, []);
+  const posts = postsList ?? initialPosts;
+  const [openId, setOpenId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
 
-  const posts = postsList;
+  const copyCode = async (post) => {
+    try {
+      await navigator.clipboard.writeText(post.code);
+      setCopiedId(post.id);
+    } catch {
+      alert('复制失败，请手动选择代码复制');
+    }
+  };
 
   const categories = [
     { id: 'all', name: '全部', icon: FileCode },
@@ -234,7 +245,13 @@ AlphaFold3相比前代的主要改进...
       post.content = newPost.content;
     }
 
-    setPostsList([post, ...postsList]);
+    const next = [post, ...posts];
+    setPostsList(next);
+    try {
+      localStorage.setItem('bioinfo-posts', JSON.stringify(next));
+    } catch {
+      alert('浏览器无法保存，刷新后这条内容会丢失');
+    }
     setShowPublishModal(false);
     setNewPost({
       type: 'workflow',
@@ -249,42 +266,44 @@ AlphaFold3相比前代的主要改进...
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="min-h-screen bg-slate-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
+      <header className="bg-teal-950 text-white">
+        <div className="flex h-1.5" aria-hidden="true">
+          {'ATGCGTACCGATGCTAGGCATCGA'.split('').map((base, i) => (
+            <span key={i} className={`flex-1 ${{ A: 'bg-emerald-400', T: 'bg-rose-400', G: 'bg-amber-300', C: 'bg-sky-400' }[base]}`} />
+          ))}
+        </div>
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center space-x-3">
-              <div className="bg-gradient-to-br from-blue-500 to-green-500 p-2 rounded-lg">
+              <div className="bg-white/10 p-3 rounded-xl">
                 <FileCode className="text-white" size={28} />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-800">生物信息学分享平台</h1>
-                <p className="text-sm text-gray-500">Bioinformatics Code & Literature Hub</p>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-wide">生物信息学分享平台</h1>
+                <p className="text-sm text-teal-200">Bioinformatics Code & Literature Hub</p>
               </div>
             </div>
             <div className="flex items-center space-x-4">
               <button 
                 onClick={() => setShowPublishModal(true)}
-                className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+                className="flex items-center space-x-2 bg-white text-teal-900 font-semibold px-5 py-2.5 rounded-lg hover:bg-teal-100 transition"
               >
                 <Plus size={20} />
                 <span>发布内容</span>
               </button>
-              <button className="p-2 hover:bg-gray-100 rounded-lg transition">
-                <User size={24} className="text-gray-600" />
-              </button>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* 发布内容模态框 */}
       {showPublishModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-800">发布新内容</h2>
+              <h2 onClick={() => setOpenId(openId === post.id ? null : post.id)} className="text-2xl font-bold text-gray-800">发布新内容</h2>
               <button 
                 onClick={() => setShowPublishModal(false)}
                 className="text-gray-500 hover:text-gray-700 text-2xl"
@@ -438,7 +457,7 @@ AlphaFold3相比前代的主要改进...
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl shadow-sm p-6 sticky top-8">
+            <div className="bg-white rounded-xl shadow-sm p-6 lg:sticky lg:top-8">
               <h3 className="font-semibold text-gray-800 mb-4 flex items-center">
                 <Filter size={18} className="mr-2" />
                 分类筛选
@@ -464,9 +483,9 @@ AlphaFold3相比前代的主要改进...
                 <h3 className="font-semibold text-gray-800 mb-3">热门标签</h3>
                 <div className="flex flex-wrap gap-2">
                   {['RNA-seq', 'Python', 'R语言', '机器学习', 'GATK', '单细胞'].map(tag => (
-                    <span key={tag} className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs hover:bg-gray-200 cursor-pointer transition">
+                    <button key={tag} onClick={() => setSearchTerm(searchTerm === tag ? '' : tag)} className={`px-3 py-1 rounded-full text-xs transition ${searchTerm === tag ? 'bg-teal-700 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                       {tag}
-                    </span>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -477,11 +496,8 @@ AlphaFold3相比前代的主要改进...
                   专注于生物信息学数据分析流程和前沿文献解读的分享社区
                 </p>
                 <div className="flex space-x-3">
-                  <a href="#" className="text-gray-600 hover:text-blue-600 transition">
+                  <a href="https://github.com/LengFeng00/bioinfo-platform" target="_blank" rel="noreferrer" aria-label="GitHub 仓库" className="text-gray-600 hover:text-blue-600 transition">
                     <Github size={20} />
-                  </a>
-                  <a href="#" className="text-gray-600 hover:text-blue-600 transition">
-                    <Mail size={20} />
                   </a>
                 </div>
               </div>
@@ -489,7 +505,7 @@ AlphaFold3相比前代的主要改进...
           </div>
 
           {/* Main Content */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 min-w-0">
             {/* Search and Tabs */}
             <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
               <div className="relative mb-4">
@@ -543,7 +559,7 @@ AlphaFold3相比前代的主要改进...
             {/* Posts List */}
             <div className="space-y-4">
               {filteredPosts.map(post => (
-                <div key={post.id} className="bg-white rounded-xl shadow-sm hover:shadow-md transition p-6">
+                <div key={post.id} className="bg-white rounded-xl border border-slate-200 hover:border-teal-300 transition p-6">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
                       <div className={`p-2 rounded-lg ${
@@ -574,14 +590,27 @@ AlphaFold3相比前代的主要改进...
                   <p className="text-gray-600 mb-4">{post.description}</p>
 
                   {post.code && (
-                    <div className="bg-gray-50 rounded-lg p-4 mb-4 overflow-x-auto">
-                      <pre className="text-sm text-gray-800 font-mono">
-                        <code>{post.code.slice(0, 300)}...</code>
-                      </pre>
+                    <pre className="bg-slate-900 text-slate-100 rounded-lg p-4 mb-3 overflow-auto max-h-96 text-sm font-mono leading-relaxed">
+                      <code>{openId === post.id || post.code.length <= 300 ? post.code : `${post.code.slice(0, 300)}…`}</code>
+                    </pre>
+                  )}
+
+                  {openId === post.id && post.content && (
+                    <div className="border-l-4 border-fuchsia-300 pl-4 mb-3 whitespace-pre-wrap leading-7 text-slate-700">{post.content}</div>
+                  )}
+
+                  {(post.code || post.content) && (
+                    <div className="flex gap-4 mb-4 text-sm font-medium text-teal-700">
+                      <button onClick={() => setOpenId(openId === post.id ? null : post.id)}>
+                        {openId === post.id ? '收起' : post.code ? '查看完整代码' : '阅读全文'}
+                      </button>
+                      {post.code && (
+                        <button onClick={() => copyCode(post)}>{copiedId === post.id ? '已复制' : '复制代码'}</button>
+                      )}
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-2">
                       {post.tags.map(tag => (
                         <span key={tag} className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs flex items-center">
